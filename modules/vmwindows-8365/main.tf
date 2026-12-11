@@ -12,8 +12,8 @@ resource "azurerm_public_ip" "pip" {
   name                = "${var.windows_name}${count.index + 1}-pip"
   resource_group_name = var.rg_name
   location            = var.location
-  allocation_method   = "Static"
-  sku                 = "Standard"
+  allocation_method   = var.pip_allocation
+  sku                 = var.pip_sku
   domain_name_label   = "${var.hostname_prefix}${var.windows_name}${count.index + 1}"
   tags                = var.tags
 }
@@ -28,7 +28,7 @@ resource "azurerm_network_interface" "nic" {
   ip_configuration {
     name                          = "${var.windows_name}${count.index + 1}-ipconfig"
     subnet_id                     = var.subnet_id
-    private_ip_address_allocation = "Dynamic"
+    private_ip_address_allocation = var.private_ip_allocation
     public_ip_address_id          = azurerm_public_ip.pip[count.index].id
   }
 }
@@ -47,7 +47,7 @@ resource "azurerm_windows_virtual_machine" "vm" {
   tags                  = var.tags
 
   winrm_listener {
-    protocol = "Http"
+    protocol = var.winrm_protocol
   }
 
   os_disk {
@@ -76,7 +76,7 @@ resource "azurerm_virtual_machine_extension" "antimalware" {
   publisher                  = var.antimalware.publisher
   type                       = var.antimalware.type
   type_handler_version       = var.antimalware.type_handler_version
-  auto_upgrade_minor_version = true
+  auto_upgrade_minor_version = var.auto_upgrade
   tags                       = var.tags
 
   depends_on = [azurerm_windows_virtual_machine.vm]

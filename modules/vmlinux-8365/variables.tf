@@ -34,6 +34,24 @@ variable "linux_vms" {
   description = "Map of VM name to availability zone"
   type        = map(string)
 }
+variable "disk_attachment_ids" {
+  type = list(string)
+}
+
+variable "ansible_dir" {
+  type    = string
+  default = "ansible"
+}
+
+variable "ansible_inventory" {
+  type    = string
+  default = "hosts"
+}
+
+variable "ansible_playbook" {
+  type    = string
+  default = "8365-playbook.yml"
+}
 
 variable "private_key_path" {
   type = string
@@ -44,3 +62,23 @@ variable "os_disk" { type = map(string) }
 variable "image" { type = map(string) }
 variable "network_watcher" { type = map(string) }
 variable "azure_monitor" { type = map(string) }
+
+variable "pip_allocation" {
+  type    = string
+  default = "Static"
+}
+
+variable "pip_sku" {
+  type    = string
+  default = "Standard"
+}
+
+variable "private_ip_allocation" {
+  type    = string
+  default = "Dynamic"
+}
+
+variable "auto_upgrade" {
+  type    = bool
+  default = true
+}

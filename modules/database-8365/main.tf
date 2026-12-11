@@ -1,4 +1,8 @@
 resource "azurerm_postgresql_flexible_server" "db" {
+  lifecycle {
+    ignore_changes = [zone]
+  }
+
   name                   = var.db_name
   resource_group_name    = var.rg_name
   location               = var.location

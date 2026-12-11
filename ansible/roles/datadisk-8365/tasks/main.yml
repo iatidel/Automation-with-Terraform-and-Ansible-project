@@ -1,0 +1,30 @@
+---
+- name: Create partitions
+  community.general.parted:
+    device: "{{ data_disk }}"
+    number: "{{ item.number }}"
+    label: gpt
+    part_start: "{{ item.start }}"
+    part_end: "{{ item.end }}"
+    state: present
+  loop: "{{ partitions }}"
+
+- name: Create filesystems
+  community.general.filesystem:
+    dev: "{{ data_disk }}p{{ item.number }}"
+    fstype: "{{ item.fstype }}"
+  loop: "{{ partitions }}"
+
+- name: Get partition UUIDs
+  ansible.builtin.command: "blkid -s UUID -o value {{ data_disk }}p{{ item.number }}"
+  loop: "{{ partitions }}"
+  register: uuids
+  changed_when: false
+
+- name: Mount persistently
+  ansible.posix.mount:
+    src: "UUID={{ item.stdout }}"
+    path: "{{ item.item.path }}"
+    fstype: "{{ item.item.fstype }}"
+    state: mounted
+  loop: "{{ uuids.results }}"

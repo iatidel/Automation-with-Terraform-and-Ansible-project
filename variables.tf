@@ -152,3 +152,31 @@ variable "db_admin_password" {
   type      = string
   sensitive = true
 }
+
+variable "lb_allocation_method" {
+  type    = string
+  default = "Static"
+}
+
+variable "lb_protocol" {
+  type    = string
+  default = "Tcp"
+}
+
+variable "lb_web_port" {
+  type    = number
+  default = 80
+}
+
+variable "nsg_rules" {
+  type = map(object({
+    priority = number
+    port     = string
+  }))
+  default = {
+    "allow-ssh"   = { priority = 100, port = "22" }
+    "allow-rdp"   = { priority = 110, port = "3389" }
+    "allow-winrm" = { priority = 120, port = "5985" }
+    "allow-http"  = { priority = 130, port = "80" }
+  }
+}

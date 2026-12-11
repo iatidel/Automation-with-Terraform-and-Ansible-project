@@ -29,3 +29,10 @@ variable "subnet_space" {
 variable "nsg_name" {
   type = string
 }
+
+variable "nsg_rules" {
+  type = map(object({
+    priority = number
+    port     = string
+  }))
+}

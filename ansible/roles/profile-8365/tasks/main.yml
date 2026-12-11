@@ -1,0 +1,7 @@
+---
+- name: Add test block to the system-wide profile
+  ansible.builtin.blockinfile:
+    path: "{{ profile_file }}"
+    block: |
+      #Test block added by Ansible……{{ profile_username }}
+      export TMOUT={{ profile_tmout }}

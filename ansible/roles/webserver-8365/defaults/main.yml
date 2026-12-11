@@ -1,0 +1,8 @@
+---
+web_package: apache2
+web_service: apache2
+web_root: /var/www/html
+web_index: index.html
+web_file_mode: "0444"
+web_config: /etc/apache2/apache2.conf
+web_keepalive: "Off"

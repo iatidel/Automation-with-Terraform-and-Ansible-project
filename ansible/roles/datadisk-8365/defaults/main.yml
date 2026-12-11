@@ -1,0 +1,5 @@
+---
+data_disk: /dev/nvme0n2
+partitions:
+  - { number: 1, start: "0%", end: "4GiB", fstype: xfs, path: /xfs }
+  - { number: 2, start: "4GiB", end: "9GiB", fstype: ext4, path: /ext4 }

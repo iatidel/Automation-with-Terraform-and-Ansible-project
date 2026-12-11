@@ -3,10 +3,10 @@ locals {
   location  = var.location
 
   common_tags = {
-    Project        = "CCGC 5502 Terraform Project"
+    Project        = "CCGC 5502 Automation Project"
     Name           = "iatidel.akik"
-    ExpirationDate = "2027-12-31"
-    Environment    = "Learning"
+    ExpirationDate = "2028-12-31"
+    Environment    = "Lab"
   }
 }
 
@@ -27,6 +27,7 @@ module "network" {
   subnet_name  = "${local.humber_id}-SUBNET"
   subnet_space = var.subnet_space
   nsg_name     = "${local.humber_id}-NSG"
+  nsg_rules    = var.nsg_rules
 }
 
 module "common" {
@@ -40,22 +41,23 @@ module "common" {
 }
 
 module "vmlinux" {
-  source           = "./modules/vmlinux-8365"
-  hostname_prefix  = var.hostname_prefix
-  os_disk          = var.os_disk
-  image            = var.image
-  network_watcher  = var.network_watcher
-  azure_monitor    = var.azure_monitor
-  rg_name          = module.rgroup.rg_name
-  location         = local.location
-  tags             = local.common_tags
-  subnet_id        = module.network.subnet_id
-  storage_uri      = module.common.storage_uri
-  vm_size          = var.linux_vm_size
-  admin_username   = var.admin_username
-  public_key_path  = var.public_key_path
-  private_key_path = var.private_key_path
-  linux_vms        = var.linux_vms
+  source              = "./modules/vmlinux-8365"
+  hostname_prefix     = var.hostname_prefix
+  os_disk             = var.os_disk
+  image               = var.image
+  network_watcher     = var.network_watcher
+  azure_monitor       = var.azure_monitor
+  rg_name             = module.rgroup.rg_name
+  location            = local.location
+  tags                = local.common_tags
+  subnet_id           = module.network.subnet_id
+  storage_uri         = module.common.storage_uri
+  vm_size             = var.linux_vm_size
+  admin_username      = var.admin_username
+  public_key_path     = var.public_key_path
+  private_key_path    = var.private_key_path
+  linux_vms           = var.linux_vms
+  disk_attachment_ids = module.datadisk.attachment_ids
 }
 
 module "vmwindows" {
@@ -100,6 +102,15 @@ module "loadbalancer" {
   lb_name  = "${local.humber_id}-LB"
   lb_sku   = var.lb_sku
   nic_ids  = module.vmlinux.nic_ids
+
+  lb_dns_label      = "n${local.humber_id}-lb"
+  allocation_method = var.lb_allocation_method
+  frontend_name     = "${local.humber_id}-frontend"
+  pool_name         = "${local.humber_id}-backend-pool"
+  probe_name        = "${local.humber_id}-http-probe"
+  rule_name         = "${local.humber_id}-http-rule"
+  protocol          = var.lb_protocol
+  web_port          = var.lb_web_port
 }
 
 module "database" {

@@ -49,3 +49,28 @@ variable "fault_domains" { type = number }
 variable "update_domains" { type = number }
 variable "windows_image" { type = map(string) }
 variable "antimalware" { type = map(string) }
+
+variable "pip_allocation" {
+  type    = string
+  default = "Static"
+}
+
+variable "pip_sku" {
+  type    = string
+  default = "Standard"
+}
+
+variable "private_ip_allocation" {
+  type    = string
+  default = "Dynamic"
+}
+
+variable "winrm_protocol" {
+  type    = string
+  default = "Http"
+}
+
+variable "auto_upgrade" {
+  type    = bool
+  default = true
+}

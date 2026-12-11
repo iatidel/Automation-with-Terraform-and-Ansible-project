@@ -1,0 +1,35 @@
+---
+- name: Install Apache
+  ansible.builtin.apt:
+    name: "{{ web_package }}"
+    state: present
+    update_cache: true
+    lock_timeout: 300
+  notify: Start Apache
+
+- name: Create vmX.html on the automation server
+  ansible.builtin.copy:
+    content: "{{ inventory_hostname }}\n"
+    dest: "{{ role_path }}/files/vm{{ groups['linux'].index(inventory_hostname) + 1 }}.html"
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+
+- name: Copy the page to its node as index.html
+  ansible.builtin.copy:
+    src: "vm{{ groups['linux'].index(inventory_hostname) + 1 }}.html"
+    dest: "{{ web_root }}/{{ web_index }}"
+    mode: "{{ web_file_mode }}"
+  notify: Start Apache
+
+- name: Enable Apache at boot
+  ansible.builtin.service:
+    name: "{{ web_service }}"
+    enabled: true
+
+- name: Set Apache KeepAlive
+  ansible.builtin.lineinfile:
+    path: "{{ web_config }}"
+    regexp: '^KeepAlive '
+    line: "KeepAlive {{ web_keepalive }}"
+  notify: Start Apache

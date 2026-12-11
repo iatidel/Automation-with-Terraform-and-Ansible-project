@@ -23,7 +23,7 @@ output "storage_name" {
 }
 
 output "linux_hostnames" {
-  value = module.vmlinux.vm_names
+  value = [for k in keys(var.linux_vms) : "${var.hostname_prefix}${k}"]
 }
 
 output "linux_fqdns" {
@@ -64,4 +64,8 @@ output "load_balancer_name" {
 
 output "database_name" {
   value = module.database.db_name
+}
+
+output "load_balancer_fqdn" {
+  value = module.loadbalancer.lb_fqdn
 }

@@ -1,0 +1,10 @@
+---
+admin_group: cloudadmins
+extra_group: wheel
+user_list:
+  - user100
+  - user200
+  - user300
+user_shell: /bin/bash
+key_user: user100
+key_download_path: "{{ lookup('env', 'HOME') }}/.ssh/user100_key"

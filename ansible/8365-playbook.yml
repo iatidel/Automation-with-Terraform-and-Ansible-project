@@ -1,0 +1,8 @@
+---
+- name: Configure Linux nodes
+  hosts: linux
+  roles:
+    - profile-8365
+    - user-8365
+    - datadisk-8365
+    - webserver-8365

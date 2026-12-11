@@ -1,0 +1,44 @@
+---
+- name: Create groups
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - "{{ admin_group }}"
+    - "{{ extra_group }}"
+
+- name: Create users with SSH keys and no passphrase
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: "{{ admin_group }},{{ extra_group }}"
+    append: true
+    shell: "{{ user_shell }}"
+    generate_ssh_key: true
+    ssh_key_type: rsa
+    ssh_key_file: .ssh/id_rsa
+  loop: "{{ user_list }}"
+
+- name: Allow each user to log in with their own key
+  ansible.builtin.copy:
+    src: "/home/{{ item }}/.ssh/id_rsa.pub"
+    dest: "/home/{{ item }}/.ssh/authorized_keys"
+    remote_src: true
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: "0600"
+  loop: "{{ user_list }}"
+
+- name: Download the private key from VM1
+  ansible.builtin.fetch:
+    src: "/home/{{ key_user }}/.ssh/id_rsa"
+    dest: "{{ key_download_path }}"
+    flat: true
+  when: inventory_hostname == groups['linux'][0]
+
+- name: Protect the downloaded key on my computer
+  ansible.builtin.file:
+    path: "{{ key_download_path }}"
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+  run_once: true

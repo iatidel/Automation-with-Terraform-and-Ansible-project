@@ -3,8 +3,8 @@ resource "azurerm_public_ip" "pip" {
   name                = "${each.key}-pip"
   resource_group_name = var.rg_name
   location            = var.location
-  allocation_method   = "Static"
-  sku                 = "Standard"
+  allocation_method   = var.pip_allocation
+  sku                 = var.pip_sku
   zones               = [each.value]
   domain_name_label   = "${var.hostname_prefix}${each.key}"
   tags                = var.tags
@@ -20,7 +20,7 @@ resource "azurerm_network_interface" "nic" {
   ip_configuration {
     name                          = "${each.key}-ipconfig"
     subnet_id                     = var.subnet_id
-    private_ip_address_allocation = "Dynamic"
+    private_ip_address_allocation = var.private_ip_allocation
     public_ip_address_id          = azurerm_public_ip.pip[each.key].id
   }
 }
@@ -67,7 +67,7 @@ resource "azurerm_virtual_machine_extension" "network_watcher" {
   publisher                  = var.network_watcher.publisher
   type                       = var.network_watcher.type
   type_handler_version       = var.network_watcher.type_handler_version
-  auto_upgrade_minor_version = true
+  auto_upgrade_minor_version = var.auto_upgrade
   tags                       = var.tags
 }
 
@@ -78,6 +78,6 @@ resource "azurerm_virtual_machine_extension" "azure_monitor" {
   publisher                  = var.azure_monitor.publisher
   type                       = var.azure_monitor.type
   type_handler_version       = var.azure_monitor.type_handler_version
-  auto_upgrade_minor_version = true
+  auto_upgrade_minor_version = var.auto_upgrade
   tags                       = var.tags
 }
